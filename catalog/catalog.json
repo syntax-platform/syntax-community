@@ -1,5 +1,44 @@
 {
-  "schemaVersion": 1,
-  "updatedAt": "2026-11-26T00:00:00Z",
-  "packages": []
+    "schemaVersion":  1,
+    "updatedAt":  "2026-11-28T18:40:12.7575355Z",
+    "packages":  [
+                     {
+                         "id":  "syntax.authoring-course",
+                         "manifestVersion":  2,
+                         "kind":  "course",
+                         "name":  "Growing Patterns",
+                         "version":  "1.1.0",
+                         "syntaxApi":  "^2.0.0",
+                         "sha256":  "08082a6450bd370ab85ea9ed7fb850392815af58cc37820402495326ad2a48ef",
+                         "description":  "A starter lesson on spotting growing patterns, with a bundled diagram and saved progress.",
+                         "author":  "Syntax",
+                         "tags":  [
+                                      "course",
+                                      "starter"
+                                  ],
+                         "manifestUrl":  "https://raw.githubusercontent.com/syntax-platform/syntax-official-extensions/1ed1a144af4980f676174be6da41baa85f6c404d/fixtures/authoring-examples/course/v1.1.0/manifest.json",
+                         "previewImages":  [
+                                               "https://syntax-platform.github.io/syntax-community/catalog/previews/growing-patterns.png"
+                                           ]
+                     },
+                     {
+                         "id":  "syntax.authoring-tool",
+                         "manifestVersion":  2,
+                         "kind":  "extension",
+                         "name":  "Starter Tool",
+                         "version":  "1.1.0",
+                         "syntaxApi":  "^2.0.0",
+                         "sha256":  "c00ae3152b46c596ff323909aa986f94cd112745acfe29f8532d245ed652d0d6",
+                         "description":  "An example tool with its own screen and a command that saves sample data.",
+                         "author":  "Syntax",
+                         "tags":  [
+                                      "tool",
+                                      "starter"
+                                  ],
+                         "manifestUrl":  "https://raw.githubusercontent.com/syntax-platform/syntax-official-extensions/1ed1a144af4980f676174be6da41baa85f6c404d/fixtures/authoring-examples/tool/v1.1.0/manifest.json",
+                         "previewImages":  [
+                                               "https://syntax-platform.github.io/syntax-community/catalog/previews/starter-tool.png"
+                                           ]
+                     }
+                 ]
 }
