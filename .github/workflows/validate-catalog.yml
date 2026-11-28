@@ -15,3 +15,5 @@ jobs:
           node-version: 22
       - name: Validate catalog, schemas, security rules, and SHA-256 checksums
         run: node scripts/validate-catalog.mjs
+      - name: Test catalog validation
+        run: node --test scripts/validate-catalog.test.mjs
