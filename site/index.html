@@ -208,6 +208,7 @@
 
     .detail-section { display: flex; flex-direction: column; gap: 10px; padding-top: 20px; border-top: 1px solid var(--border); }
     .detail-section h2 { margin: 0; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--subtle); }
+    .listing-preview { display: block; width: 100%; max-width: 720px; height: auto; border: 1px solid var(--border); border-radius: 12px; }
     .detail-desc { margin: 0; font-size: 15px; line-height: 1.65; color: var(--text); }
 
     .core-notice {
@@ -292,7 +293,8 @@
 
   <script>
     const SYNTAX_APP_URL = 'https://syntax-platform.github.io/syntax/';
-    const KIND_LABELS = { course: 'Course', plugin: 'Plugin', 'embedded-plugin': 'Embedded' };
+    const SYNTAX_DEV_EXTENSIONS = 'https://syntax-platform.github.io/syntax-dev/#/extensions?native=';
+    const KIND_LABELS = { course: 'Course', plugin: 'Plugin', extension: 'Tool', 'embedded-plugin': 'Embedded' };
     const WARN_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
     const BACK_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>';
     const SUN_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
@@ -333,6 +335,19 @@
       return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
+    function publicHttps(value) {
+      try {
+        const url = new URL(value);
+        return url.protocol === 'https:' && !url.username && !url.password ? url.href : '';
+      } catch {
+        return '';
+      }
+    }
+
+    function authorName(pkg) {
+      return typeof pkg.author === 'string' ? pkg.author : pkg.author?.handle || 'Community author';
+    }
+
     function getSelectedPackageId() {
       const raw = location.hash.replace(/^#/, '');
       if (!raw || raw === '/') return null;
@@ -357,7 +372,13 @@
         return;
       }
 
-      const deepLink = SYNTAX_APP_URL + '#/?install=' + encodeURIComponent(pkg.id);
+      const native = pkg.manifestVersion === 2;
+      const manifestUrl = native ? publicHttps(pkg.manifestUrl) : '';
+      const deepLink = native
+        ? manifestUrl && SYNTAX_DEV_EXTENSIONS + encodeURIComponent(manifestUrl)
+        : SYNTAX_APP_URL + '#/?install=' + encodeURIComponent(pkg.id);
+      const previews = native && Array.isArray(pkg.previewImages)
+        ? pkg.previewImages.map(publicHttps).filter(Boolean) : [];
       const fileHref = './packages/' + encodeURIComponent(pkg.id + pkg.extension);
       const requires = pkg.requires || [];
       const tags = pkg.tags || [];
@@ -381,9 +402,9 @@
                 </div>
                 <p class="detail-tagline">${esc(pkg.tagline)}</p>
                 <div class="cta-row">
-                  <a class="add-btn" href="${deepLink}">Add to Syntax</a>
+                  ${deepLink ? `<a class="add-btn" href="${esc(deepLink)}">${native ? 'Open in Syntax Dev' : 'Add to Syntax'}</a>` : ''}
                   <button id="copyLinkBtn" type="button" class="secondary-btn">Copy link</button>
-                  <a class="secondary-btn" href="${fileHref}" download>Download</a>
+                  ${native ? '' : `<a class="secondary-btn" href="${fileHref}" download>Download</a>`}
                 </div>
               </div>
             </section>
@@ -402,6 +423,13 @@
               <h2>Overview</h2>
               <p class="detail-desc">${esc(pkg.description)}</p>
             </section>
+
+            ${previews.length ? `
+              <section class="detail-section">
+                <h2>Previews</h2>
+                ${previews.map((url, index) => `<img class="listing-preview" src="${esc(url)}" alt="${esc(pkg.name)} preview ${index + 1}" loading="lazy">`).join('')}
+              </section>
+            ` : ''}
 
             ${requires.length ? `
               <section class="detail-section">
@@ -434,11 +462,11 @@
           </div>
 
           <aside class="detail-rail" aria-label="Package metadata">
-            <div class="meta-row"><span>Author</span><strong>@${esc(pkg.author.handle)}</strong></div>
+            <div class="meta-row"><span>Author</span><strong>${esc(authorName(pkg))}</strong></div>
             <div class="meta-row"><span>Version</span><strong>v${esc(pkg.version)}</strong></div>
             <div class="meta-row"><span>Type</span><strong>${esc(KIND_LABELS[pkg.kind] || pkg.kind)}</strong></div>
-            <div class="meta-row"><span>Format</span><strong><code>${esc(pkg.extension)}</code></strong></div>
-            <div class="meta-row"><span>Runtime</span><strong>${pkg.touchesCore ? 'Core integration' : 'Isolated frame'}</strong></div>
+            <div class="meta-row"><span>Format</span><strong><code>${native ? 'Native manifest' : esc(pkg.extension)}</code></strong></div>
+            <div class="meta-row"><span>Runtime</span><strong>${native ? 'Reviewed on Syntax Dev' : pkg.touchesCore ? 'Core integration' : 'Isolated frame'}</strong></div>
             ${tags.length ? `<div class="meta-sep"></div><div class="tag-list">${tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
           </aside>
         </div>
@@ -457,9 +485,10 @@
     function renderBrowse() {
       const q = state.q.trim().toLowerCase();
       let filtered = allPackages.filter(pkg => {
-        if (state.kind !== 'all' && pkg.kind !== state.kind) return false;
+        if (state.kind !== 'all' && pkg.kind !== state.kind &&
+            !(state.kind === 'plugin' && pkg.kind === 'extension')) return false;
         if (q) {
-          const hay = (pkg.name + ' ' + pkg.tagline + ' ' + pkg.description + ' ' + pkg.author.handle + ' ' + (pkg.tags || []).join(' ')).toLowerCase();
+          const hay = (pkg.name + ' ' + pkg.tagline + ' ' + pkg.description + ' ' + authorName(pkg) + ' ' + (pkg.tags || []).join(' ')).toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -537,8 +566,8 @@
                 ${pkg.touchesCore ? `<span class="warn-icon" title="This plugin touches core." aria-label="This plugin touches core.">${WARN_SVG}</span>` : ''}
               </div>
               <span class="card-author">
-                ${pkg.author.official ? '<span class="official-dot" title="Official"></span>' : ''}
-                @${esc(pkg.author.handle)}
+                ${pkg.author?.official ? '<span class="official-dot" title="Official"></span>' : ''}
+                ${esc(authorName(pkg))}
               </span>
             </div>
           </div>

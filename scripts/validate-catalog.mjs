@@ -14,6 +14,9 @@ const EXT_BY_KIND = {
 
 const ID_RE = /^[a-z0-9][a-z0-9-]{1,62}$/
 const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[a-z0-9.-]+)?$/i
+const NATIVE_ID_RE = /^[a-z][a-z0-9-]+(?:\.[a-z][a-z0-9-]+)+$/
+const NATIVE_VERSION_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
+const NATIVE_API_RE = /^\^?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
 const OFFICIAL_IDS = new Set([
   'mpm2d-analytic-geometry',
   'thinking-in-code',
@@ -56,6 +59,35 @@ function fail(msg) {
   errors.push(msg)
 }
 
+function isPublicHttps(value) {
+  if (typeof value !== 'string') return false
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && !url.username && !url.password && !url.hash
+  } catch {
+    return false
+  }
+}
+
+function validateNativeListing(pkg, label) {
+  if (!['course', 'extension'].includes(pkg.kind)) fail(`[${label}] invalid native listing kind`)
+  if (typeof pkg.name !== 'string' || !pkg.name.trim() || pkg.name.length > 80) fail(`[${label}] invalid native listing name`)
+  if (typeof pkg.version !== 'string' || !NATIVE_VERSION_RE.test(pkg.version)) fail(`[${label}] invalid native release version`)
+  if (typeof pkg.syntaxApi !== 'string' || !NATIVE_API_RE.test(pkg.syntaxApi)) fail(`[${label}] invalid native API range`)
+  if (typeof pkg.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(pkg.sha256)) fail(`[${label}] invalid native bundle digest`)
+  if (!isPublicHttps(pkg.manifestUrl)) fail(`[${label}] manifestUrl must use HTTPS without credentials or a fragment`)
+  if (pkg.previewImages !== undefined &&
+      (!Array.isArray(pkg.previewImages) || pkg.previewImages.length > 6 || !pkg.previewImages.every(isPublicHttps))) {
+    fail(`[${label}] previewImages must be a list of up to six public HTTPS URLs`)
+  }
+  if (pkg.author !== undefined && typeof pkg.author !== 'string') fail(`[${label}] author must be text`)
+  if (pkg.description !== undefined && typeof pkg.description !== 'string') fail(`[${label}] description must be text`)
+  if (pkg.tags !== undefined && (!Array.isArray(pkg.tags) || !pkg.tags.every(tag => typeof tag === 'string'))) {
+    fail(`[${label}] tags must be a list of strings`)
+  }
+  if (pkg.builtIn || pkg.safety?.official) fail(`[${label}] native listings cannot declare official status`)
+}
+
 if (!fs.existsSync(CATALOG_PATH)) {
   console.error('ERROR: catalog/catalog.json does not exist.')
   process.exit(1)
@@ -69,12 +101,22 @@ if (catalog.schemaVersion !== 1 || !Array.isArray(catalog.packages)) {
 const seenIds = new Set()
 for (const pkg of catalog.packages ?? []) {
   const label = pkg?.id || '(unknown)'
-  if (typeof pkg.id !== 'string' || !ID_RE.test(pkg.id)) {
+  if (!pkg || typeof pkg !== 'object') {
+    fail('[unknown] catalog entries must be objects')
+    continue
+  }
+  const native = pkg.manifestVersion === 2
+  if (typeof pkg.id !== 'string' || pkg.id.length > 100 || !(native ? NATIVE_ID_RE : ID_RE).test(pkg.id)) {
     fail(`[${label}] invalid id format`)
   } else if (seenIds.has(pkg.id)) {
     fail(`[${label}] duplicate package id`)
   } else {
     seenIds.add(pkg.id)
+  }
+
+  if (native) {
+    validateNativeListing(pkg, label)
+    continue
   }
 
   if (pkg.schemaVersion !== 1) fail(`[${label}] schemaVersion must be 1`)
@@ -146,6 +188,7 @@ for (const pkg of catalog.packages ?? []) {
 }
 
 for (const pkg of catalog.packages ?? []) {
+  if (!pkg || pkg.manifestVersion === 2) continue
   for (const dep of pkg.requires ?? []) {
     if (!seenIds.has(dep.id)) {
       fail(`[${pkg.id}] required dependency "${dep.id}" does not exist in catalog.json`)
