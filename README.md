@@ -1,18 +1,40 @@
-﻿<h1 align="center">Syntax Community Hub</h1>
-
-<p align="center">Open community catalog for <a href="https://github.com/syntax-platform/syntax">Syntax</a> courses, themes, and plugins.</p>
-
 <p align="center">
-  <a href="https://syntax-platform.github.io/syntax-community/"><strong>Browse Hub</strong></a> ·
-  <a href="https://syntax-platform.github.io/syntax/">Launch Syntax</a> ·
-  <a href="https://github.com/syntax-platform/syntax-official-plugins">Official Plugins</a> ·
-  <a href="https://github.com/syntax-platform/syntax">Core App</a>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/syntax-platform/syntax/main/public/assets/syntax-pixel-banner-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/syntax-platform/syntax/main/public/assets/syntax-pixel-banner-light.png" />
+    <img alt="Syntax Community" src="https://raw.githubusercontent.com/syntax-platform/syntax/main/public/assets/syntax-pixel-banner-light.png" width="100%" />
+  </picture>
 </p>
 
-This repository hosts the community catalog at [syntax-platform.github.io/syntax-community](https://syntax-platform.github.io/syntax-community/).
+<h1 align="center">Syntax Community</h1>
 
-> Package formats and submission rules are being updated as Syntax transitions to its rebuilt self-contained plugin archive system.
+<p align="center">The catalog of community courses and extensions for the original Syntax app.</p>
+
+<p align="center">
+  <a href="https://syntax-platform.github.io/syntax-community/"><strong>Browse the Catalog</strong></a> ·
+  <a href="https://github.com/syntax-platform/syntax">Syntax</a>
+</p>
+
+> [!NOTE]
+> **Waiting for the new extension system.** The catalog lists packages for the original app's extension system. The new Syntax has no extension system yet; when it does, the community catalog will live here again. Syntax's own courses are `.syntax` files in [`courses/`](https://github.com/syntax-platform/syntax/tree/main/courses) of the Syntax repository. Issues go to [syntax-platform/syntax](https://github.com/syntax-platform/syntax).
+
+## What Is Here
+
+| Path | What it holds |
+| :--- | :--- |
+| [`catalog/catalog.json`](catalog/catalog.json) | The list of packages: today one authoring example course and one authoring example tool. |
+| [`packages/`](packages) | Package files the catalog points to, such as the Analytic Geometry Lab. |
+| [`site/`](site) | The browse page served by GitHub Pages. |
+| [`scripts/`](scripts) | `validate-catalog.mjs`, which checks the catalog, and its test. |
+
+## Check the Catalog
+
+```sh
+git clone https://github.com/syntax-platform/syntax-community.git
+cd syntax-community
+node scripts/validate-catalog.mjs
+```
 
 ## License
 
-MIT.
+This repository has no license file yet, so the default copyright applies. The owner will choose one licence for all Syntax repositories.
