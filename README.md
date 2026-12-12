@@ -15,10 +15,10 @@
   <a href="https://github.com/syntax-platform/syntax">Syntax</a>
 </p>
 
-> [!IMPORTANT]
-> **Retired.** The catalog served the original app's extension system, which the new Syntax does not have yet. Syntax's own courses are now `.syntax` files in [`courses/`](https://github.com/syntax-platform/syntax/tree/main/courses) of the Syntax repository. This repository will be archived and kept read-only for its history. Issues and pull requests go to [syntax-platform/syntax](https://github.com/syntax-platform/syntax).
+> [!NOTE]
+> **Waiting for the new extension system.** The catalog lists packages for the original app's extension system. The new Syntax has no extension system yet; when it does, the community catalog will live here again. Syntax's own courses are `.syntax` files in [`courses/`](https://github.com/syntax-platform/syntax/tree/main/courses) of the Syntax repository. Issues go to [syntax-platform/syntax](https://github.com/syntax-platform/syntax).
 
-## What It Was
+## What Is Here
 
 | Path | What it holds |
 | :--- | :--- |
