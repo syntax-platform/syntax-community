@@ -1,8 +1,8 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/syntax-platform/syntax/next/public/assets/syntax-pixel-banner-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/syntax-platform/syntax/next/public/assets/syntax-pixel-banner-light.png" />
-    <img alt="Syntax Community" src="https://raw.githubusercontent.com/syntax-platform/syntax/next/public/assets/syntax-pixel-banner-light.png" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/syntax-platform/syntax/main/public/assets/syntax-pixel-banner-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/syntax-platform/syntax/main/public/assets/syntax-pixel-banner-light.png" />
+    <img alt="Syntax Community" src="https://raw.githubusercontent.com/syntax-platform/syntax/main/public/assets/syntax-pixel-banner-light.png" width="100%" />
   </picture>
 </p>
 
@@ -15,10 +15,10 @@
   <a href="https://github.com/syntax-platform/syntax">Syntax</a>
 </p>
 
-> [!NOTE]
-> The catalog lists packages for the extension runtime of the original Syntax app. The rebuilt Syntax has no extension system yet, so nothing here is read by it. Nothing has changed since 2026-11-28.
+> [!IMPORTANT]
+> **Retired.** The catalog served the original app's extension system, which the new Syntax does not have yet. Syntax's own courses are now `.syntax` files in [`courses/`](https://github.com/syntax-platform/syntax/tree/main/courses) of the Syntax repository. This repository will be archived and kept read-only for its history. Issues and pull requests go to [syntax-platform/syntax](https://github.com/syntax-platform/syntax).
 
-## What Is Here
+## What It Was
 
 | Path | What it holds |
 | :--- | :--- |
@@ -34,10 +34,6 @@ git clone https://github.com/syntax-platform/syntax-community.git
 cd syntax-community
 node scripts/validate-catalog.mjs
 ```
-
-## Contributing
-
-Submissions are closed until the rebuilt Syntax has its extension system. Ideas are welcome as issues on [syntax-platform/syntax](https://github.com/syntax-platform/syntax).
 
 ## License
 
